@@ -1,65 +1,123 @@
-import Image from "next/image";
+'use client';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+// Konfeti kütüphanesini içe aktarıyoruz
+import confetti from 'canvas-confetti';
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+export default function AskOutPage() {
+  const [noButtonPos, setNoButtonPos] = useState({ x: 0, y: 0 });
+  const [accepted, setAccepted] = useState(false);
+  const [messageIndex, setMessageIndex] = useState(0);
+
+  const messages = [
+    "Hayır",
+    "Emin misin?",
+    "Bir daha düşün...",
+    "Beni üzüyorsun ama :(",
+    "Lütfen? ❤️",
+    "Bak tıklarım valla!",
+    "Sana bir şans veriyorum...",
+    "Hala mı hayır? :)"
+  ];
+
+  const moveButton = () => {
+    // Butonun çok uzağa gitmemesi ama ekran içinde kalması için
+    const x = Math.random() * (window.innerWidth / 2) - (window.innerWidth / 4);
+    const y = Math.random() * (window.innerHeight / 2) - (window.innerHeight / 4);
+    
+    setNoButtonPos({ x, y });
+    if (messageIndex < messages.length - 1) {
+      setMessageIndex(prev => prev + 1);
+    }
+  };
+
+  // Evet'e tıklandığında çalışacak fonksiyon
+  const handleYesClick = () => {
+    // 1. Konfetiyi patlat!
+    const duration = 3 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+    function randomInRange(min: number, max: number) {
+      return Math.random() * (max - min) + min;
+    }
+
+    const interval: any = setInterval(function() {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      // Ekranın iki yanından konfeti fırlat
+      confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+      confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+    }, 250);
+
+    // 2. Durumu kabul edildi olarak güncelle
+    setAccepted(true);
+  };
+
+  if (accepted) {
+    return (
+      <main className="flex flex-col items-center justify-center h-screen bg-rose-50 text-center p-6">
+        <motion.div 
+          initial={{ scale: 0, rotate: -180 }} 
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: "spring", duration: 0.8 }}
+        >
+          <span className="text-8xl">🥰</span>
+          <h1 className="text-5xl font-extrabold text-rose-600 mt-6 drop-shadow-sm">
+            Oley! Biliyordum!
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-4 text-xl text-rose-400 font-medium">
+            En kısa zamanda kahve planı yapıyoruz o zaman. ❤️
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </motion.div>
       </main>
-    </div>
+    );
+  }
+
+  return (
+    <main className="relative flex flex-col items-center justify-center h-screen bg-slate-950 text-white overflow-hidden font-sans">
+      {/* Arka plan süslemesi */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-rose-900/20 via-slate-950 to-slate-950 -z-10" />
+
+      <motion.h1 
+        initial={{ y: -50, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className="text-4xl md:text-6xl font-black mb-16 text-center px-4 leading-tight"
+      >
+        Benimle bir kahve içmeye <br /> <span className="text-rose-500 underline decoration-rose-500/30">çıkar mısın?</span> ☕
+      </motion.h1>
+
+      <div className="flex flex-col md:flex-row gap-12 items-center justify-center min-h-[100px]">
+        {/* EVET BUTONU */}
+        <motion.button
+          whileHover={{ scale: 1.2 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={handleYesClick} // Yeni fonksiyonu buraya bağladık
+          className="z-10 bg-emerald-500 hover:bg-emerald-400 text-white px-12 py-5 rounded-2xl text-3xl font-bold transition-colors shadow-[0_0_40px_rgba(16,185,129,0.3)]"
+        >
+          Evet
+        </motion.button>
+
+        {/* HAYIR BUTONU */}
+        <motion.button
+          animate={{ x: noButtonPos.x, y: noButtonPos.y }}
+          transition={{ type: "spring", stiffness: 400, damping: 15 }}
+          onMouseEnter={moveButton}
+          onClick={moveButton}
+          className="bg-rose-600/20 border-2 border-rose-600 text-rose-600 px-8 py-3 rounded-xl text-xl font-semibold backdrop-blur-sm whitespace-nowrap"
+        >
+          {messages[messageIndex]}
+        </motion.button>
+      </div>
+
+      <p className="absolute bottom-10 text-slate-500 text-sm font-light">
+        * "Hayır" butonu biraz inatçıdır, pek şansın yok...
+      </p>
+    </main>
   );
 }
