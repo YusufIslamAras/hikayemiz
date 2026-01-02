@@ -1,123 +1,174 @@
 'use client';
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-// Konfeti kütüphanesini içe aktarıyoruz
+import { motion, AnimatePresence } from 'framer-motion';
+import { Heart, Lock, ArrowRight, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-export default function AskOutPage() {
+export default function SeniorProposal() {
+  const [step, setStep] = useState(0); // 0: Şifre, 1-3: Hikaye, 4: Final, 5: Başarı
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(false);
   const [noButtonPos, setNoButtonPos] = useState({ x: 0, y: 0 });
-  const [accepted, setAccepted] = useState(false);
-  const [messageIndex, setMessageIndex] = useState(0);
 
-  const messages = [
-    "Hayır",
-    "Emin misin?",
-    "Bir daha düşün...",
-    "Beni üzüyorsun ama :(",
-    "Lütfen? ❤️",
-    "Bak tıklarım valla!",
-    "Sana bir şans veriyorum...",
-    "Hala mı hayır? :)"
+  // --- BURAYI ÖZELLEŞTİREBİLİRSİN ---
+  const CORRECT_PASSWORD = "ilkbulusma"; 
+  
+  const stories = [
+    {
+      title: "Her şey nasıl başladı?",
+      desc: "Seninle ilk konuştuğumuz o an, aslında sıradan bir gün değildi benim için... Hayatımın en güzel tesadüfüydü.",
+      color: "bg-indigo-600"
+    },
+    {
+      title: "Küçük bir istatistik",
+      desc: "Bu yıl seninle geçirdiğim her dakika, önceki yıllarımdan %100 daha huzurlu ve mutluydu.",
+      color: "bg-purple-600"
+    },
+    {
+      title: "En sevdiğim özelliğin...",
+      desc: "Sadece senin yanında kendim olabiliyorum. Bu dünyadaki en güvenli limanım sensin.",
+      color: "bg-rose-600"
+    }
   ];
+  // ---------------------------------
+
+  const handlePasswordSubmit = () => {
+    if (password.toLowerCase() === CORRECT_PASSWORD) {
+      setStep(1);
+    } else {
+      setError(true);
+      setTimeout(() => setError(false), 500);
+    }
+  };
 
   const moveButton = () => {
-    // Butonun çok uzağa gitmemesi ama ekran içinde kalması için
-    const x = Math.random() * (window.innerWidth / 2) - (window.innerWidth / 4);
-    const y = Math.random() * (window.innerHeight / 2) - (window.innerHeight / 4);
-    
+    const x = Math.random() * 200 - 100;
+    const y = Math.random() * 200 - 100;
     setNoButtonPos({ x, y });
-    if (messageIndex < messages.length - 1) {
-      setMessageIndex(prev => prev + 1);
-    }
   };
 
-  // Evet'e tıklandığında çalışacak fonksiyon
-  const handleYesClick = () => {
-    // 1. Konfetiyi patlat!
-    const duration = 3 * 1000;
-    const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
-
-    function randomInRange(min: number, max: number) {
-      return Math.random() * (max - min) + min;
-    }
-
-    const interval: any = setInterval(function() {
-      const timeLeft = animationEnd - Date.now();
-
-      if (timeLeft <= 0) {
-        return clearInterval(interval);
-      }
-
-      const particleCount = 50 * (timeLeft / duration);
-      // Ekranın iki yanından konfeti fırlat
-      confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
-      confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
-    }, 250);
-
-    // 2. Durumu kabul edildi olarak güncelle
-    setAccepted(true);
+  const handleFinalYes = () => {
+    confetti({
+      particleCount: 150,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#ff0000', '#ff69b4', '#ffffff']
+    });
+    setStep(stories.length + 2);
   };
-
-  if (accepted) {
-    return (
-      <main className="flex flex-col items-center justify-center h-screen bg-rose-50 text-center p-6">
-        <motion.div 
-          initial={{ scale: 0, rotate: -180 }} 
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: "spring", duration: 0.8 }}
-        >
-          <span className="text-8xl">🥰</span>
-          <h1 className="text-5xl font-extrabold text-rose-600 mt-6 drop-shadow-sm">
-            Oley! Biliyordum!
-          </h1>
-          <p className="mt-4 text-xl text-rose-400 font-medium">
-            En kısa zamanda kahve planı yapıyoruz o zaman. ❤️
-          </p>
-        </motion.div>
-      </main>
-    );
-  }
 
   return (
-    <main className="relative flex flex-col items-center justify-center h-screen bg-slate-950 text-white overflow-hidden font-sans">
-      {/* Arka plan süslemesi */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-rose-900/20 via-slate-950 to-slate-950 -z-10" />
+    <main className="h-screen w-full flex items-center justify-center overflow-hidden font-sans bg-slate-50 selection:bg-rose-200 text-slate-900">
+      <AnimatePresence mode="wait">
+        
+        {/* ADIM 0: ŞİFRE EKRANI */}
+        {step === 0 && (
+          <motion.div 
+            key="login"
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
+            className="flex flex-col items-center p-8 bg-white rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-slate-100 w-[90%] max-w-md"
+          >
+            <div className="bg-rose-100 p-4 rounded-full mb-6">
+              <Lock className="text-rose-500" size={32} />
+            </div>
+            <h1 className="text-2xl font-bold mb-2 text-center">Erişim Kısıtlı</h1>
+            <p className="text-slate-500 text-sm mb-8 text-center px-4">Bu hikaye sadece ikimize özel. Devam etmek için anahtarı gir.</p>
+            <input 
+              type="password"
+              placeholder="Şifreyi yaz..."
+              className={`w-full p-4 bg-slate-50 border-2 rounded-2xl outline-none transition-all text-center text-lg ${error ? 'border-red-400 animate-bounce' : 'border-slate-100 focus:border-rose-400'}`}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handlePasswordSubmit()}
+            />
+            <button 
+              onClick={handlePasswordSubmit}
+              className="w-full mt-6 bg-slate-900 text-white p-4 rounded-2xl font-bold hover:bg-slate-800 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg"
+            >
+              Giriş Yap <ArrowRight size={20} />
+            </button>
+          </motion.div>
+        )}
 
-      <motion.h1 
-        initial={{ y: -50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="text-4xl md:text-6xl font-black mb-16 text-center px-4 leading-tight"
-      >
-        Benimle bir kahve içmeye <br /> <span className="text-rose-500 underline decoration-rose-500/30">çıkar mısın?</span> ☕
-      </motion.h1>
+        {/* ADIM 1-3: HİKAYE KARTLARI (WRAPPED) */}
+        {step > 0 && step <= stories.length && (
+          <motion.div 
+            key={`story-${step}`}
+            initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -300, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20 }}
+            className={`absolute inset-0 flex flex-col items-center justify-center p-10 text-white text-center ${stories[step-1].color}`}
+          >
+            <span className="text-sm font-bold uppercase tracking-[0.2em] mb-6 opacity-60">Bölüm {step} / {stories.length}</span>
+            <motion.h2 
+              initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}
+              className="text-4xl md:text-7xl font-black mb-8 leading-tight drop-shadow-lg"
+            >
+              {stories[step-1].title}
+            </motion.h2>
+            <motion.p 
+              initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.4 }}
+              className="text-xl md:text-3xl max-w-2xl opacity-90 leading-relaxed font-medium"
+            >
+              "{stories[step-1].desc}"
+            </motion.p>
+            <button 
+              onClick={() => setStep(step + 1)}
+              className="mt-16 bg-white text-slate-900 p-6 rounded-full transition-all hover:scale-110 active:scale-90 shadow-2xl"
+            >
+              <ArrowRight size={32} />
+            </button>
+          </motion.div>
+        )}
 
-      <div className="flex flex-col md:flex-row gap-12 items-center justify-center min-h-[100px]">
-        {/* EVET BUTONU */}
-        <motion.button
-          whileHover={{ scale: 1.2 }}
-          whileTap={{ scale: 0.9 }}
-          onClick={handleYesClick} // Yeni fonksiyonu buraya bağladık
-          className="z-10 bg-emerald-500 hover:bg-emerald-400 text-white px-12 py-5 rounded-2xl text-3xl font-bold transition-colors shadow-[0_0_40px_rgba(16,185,129,0.3)]"
-        >
-          Evet
-        </motion.button>
+        {/* FINAL: TEKLİF EKRANI */}
+        {step === stories.length + 1 && (
+          <motion.div 
+            key="proposal"
+            initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+            className="flex flex-col items-center justify-center p-6 text-center max-w-xl"
+          >
+            <motion.div animate={{ rotate: [0, 10, -10, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
+              <Sparkles className="text-rose-500 w-16 h-16 mb-8" />
+            </motion.div>
+            <h1 className="text-5xl md:text-7xl font-black text-slate-900 mb-12 leading-[1.1]">
+              Bu hikayenin <br /> <span className="text-rose-500 underline decoration-rose-200">asıl kahramanı</span> <br /> olur musun?
+            </h1>
+            
+            <div className="flex flex-col md:flex-row gap-6 items-center relative min-h-[100px] w-full justify-center">
+              <button 
+                onClick={handleFinalYes}
+                className="z-10 bg-rose-500 hover:bg-rose-600 text-white px-12 py-5 rounded-3xl text-3xl font-bold shadow-2xl shadow-rose-200 transition-transform active:scale-95"
+              >
+                Evet ❤️
+              </button>
 
-        {/* HAYIR BUTONU */}
-        <motion.button
-          animate={{ x: noButtonPos.x, y: noButtonPos.y }}
-          transition={{ type: "spring", stiffness: 400, damping: 15 }}
-          onMouseEnter={moveButton}
-          onClick={moveButton}
-          className="bg-rose-600/20 border-2 border-rose-600 text-rose-600 px-8 py-3 rounded-xl text-xl font-semibold backdrop-blur-sm whitespace-nowrap"
-        >
-          {messages[messageIndex]}
-        </motion.button>
-      </div>
+              <motion.button 
+                animate={{ x: noButtonPos.x, y: noButtonPos.y }}
+                onMouseEnter={moveButton}
+                onClick={moveButton}
+                className="bg-slate-200 text-slate-500 px-8 py-4 rounded-2xl text-xl font-semibold"
+              >
+                Hayır
+              </motion.button>
+            </div>
+          </motion.div>
+        )}
 
-      <p className="absolute bottom-10 text-slate-500 text-sm font-light">
-        * "Hayır" butonu biraz inatçıdır, pek şansın yok...
-      </p>
+        {/* BAŞARI EKRANI */}
+        {step === stories.length + 2 && (
+          <motion.div 
+            key="success"
+            initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+            className="text-center p-8 bg-white rounded-[3rem] shadow-2xl border border-rose-50 max-w-md"
+          >
+            <Heart className="w-24 h-24 text-rose-500 fill-rose-500 mx-auto mb-8 animate-pulse" />
+            <h1 className="text-4xl font-black text-slate-900 mb-4">Mükemmel Seçim!</h1>
+            <p className="text-slate-500 text-xl leading-relaxed">
+              Bu cevabı alacağımı biliyordum. <br /> Şimdi hazırlıklara başlama vakti! 😊
+            </p>
+          </motion.div>
+        )}
+
+      </AnimatePresence>
     </main>
   );
 }
